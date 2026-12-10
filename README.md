@@ -87,7 +87,27 @@ At any steady state exactly one network conducts, so the gate draws no static cu
 
 ### Verification
 
-Transient simulation in ngspice (`tran 10n 16u`) with pulse sources on inputs A to D. The periods double from input to input (A: 2 µs, B: 4 µs, C: 8 µs, D: 16 µs), so the four inputs step through all 16 combinations in a binary-counting pattern within the 16 µs window. The output was checked against the truth table of the expression above. During debugging, the netlist was inspected directly (`grep ^XM`) to confirm that every gate terminal was connected to the intended named net; a schematic can look correct while labels that merely sit near a wire do not create an electrical connection.
+Transient simulation in ngspice (`tran 10n 16u`) with pulse sources on inputs A to D. The periods double from input to input (A: 2 µs, B: 4 µs, C: 8 µs, D: 16 µs), so the four inputs step through all 16 combinations in a binary-counting pattern within the 16 µs window. The output was checked against the truth table of the expression above.
+
+![ngspice transient waveform of the gate](images/ngspice_boolean_gate_waveform.png)
+
+*ngspice transient simulation. The inputs are offset vertically for readability (A + 2 V, B + 4 V, C + 6 V, D + 8 V); Vout is shown at its true level. Vout switches rail to rail (0 to 1.2 V) with sharp edges.*
+
+Vout is high only when A = 0 and either B = 0 or C = D = 0. Representative checks against the waveform:
+
+| Time window | A | B | C | D | Expected Vout | Observed |
+|---|---|---|---|---|---|---|
+| 0 to 1 µs | 1 | 1 | 1 | 1 | 0 | 0 |
+| 3 to 4 µs | 0 | 0 | 1 | 1 | 1 | 1 |
+| 5 to 6 µs | 0 | 1 | 0 | 1 | 0 (B and D conduct) | 0 |
+| 7 to 8 µs | 0 | 0 | 0 | 1 | 1 | 1 |
+| 9 to 10 µs | 0 | 1 | 1 | 0 | 0 (B and C conduct) | 0 |
+| 13 to 14 µs | 0 | 1 | 0 | 0 | 1 (C + D false) | 1 |
+| 14 to 15 µs | 1 | 0 | 0 | 0 | 0 (A conducts) | 0 |
+
+The window with B = 1 and C = D = 0 (13 to 14 µs) is the one that distinguishes the (C + D) term from a plain OR of the inputs.
+
+During debugging, the first runs showed Vout peaking near 0.95 V with a slow rise. The extracted netlist showed that the gates of M1 and M4 sat on unnamed nets (`net3`, `net4`) instead of B and A, so the pull-up path was only weakly conducting through leakage. After attaching the net labels to the gate wires, the netlist showed `XM1 ... B` and `XM4 ... A`, and Vout reached the full 1.2 V rail. During debugging, the netlist was inspected directly (`grep ^XM`) to confirm that every gate terminal was connected to the intended named net; a schematic can look correct while labels that merely sit near a wire do not create an electrical connection.
 
 ---
 
