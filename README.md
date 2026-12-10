@@ -290,6 +290,42 @@ The same designs were also packaged for the IHP shuttle of [Tiny Tapeout](https:
 | [`ttihp-verilog-adder4b`](https://github.com/herr-hollis/ttihp-verilog-adder4b) | 4-bit registered adder | A on `ui[3:0]`, B on `ui[7:4]`, Cin on `uio[0]`; Sum on `uo[3:0]`, Cout on `uo[4]` |
 | [`ttihp-wokwi-mux2to1`](https://github.com/herr-hollis/ttihp-wokwi-mux2to1) | 2-to-1 multiplexer | Y = A·S̄ + B·S; built from 1 inverter, 2 AND gates and 1 OR gate |
 
+### 6.1 Tiny Tapeout flow results (4-bit adder)
+
+All jobs of the `gds` workflow pass for the adder repository: the GDS hardening, the Tiny Tapeout precheck, the gate-level test and the layout viewer build. The `test` (cocotb functional test) and `docs` (documentation check) workflows pass as well.
+
+![GitHub Actions: gds, docs and test all passing](images/tinytapeout_actions_green.png)
+
+The hardening summary below comes from the Tiny Tapeout flow, which uses its own configuration for a 1x1 tile and therefore differs slightly from the LibreLane run in section 5 (99 against 101 standard cells).
+
+![Tiny Tapeout gds summary: routing stats, cell usage, precheck and gate-level test](images/tinytapeout_gds_summary.png)
+
+| Metric | Value |
+|---|---|
+| Tile utilisation | 5.351 % |
+| Total wire length | 2 159 µm |
+| Logic cells (excluding fill and tap cells) | 99 |
+| Fill and decap cells | 2 245 |
+| Precheck | 10 of 10 checks passed (including SG13CMOS5L DRC) |
+| Gate-level test | 1 of 1 passed |
+
+Cell usage by category:
+
+| Category | Cells | Count |
+|---|---|---|
+| Flip-flops | `dfrbpq` (D flip-flop with reset) | 14 |
+| Delay cells | `dlygate4sd3` | 18 |
+| NOR family | `xnor2`, `nor2`, `nor3`, `nor4` | 17 |
+| Buffers | `buf` | 16 |
+| AND | `and2` | 11 |
+| Complex gates | `o21ai`, `a21oi`, `a21o`, `a221oi` | 8 |
+| NAND | `nand2`, `nand4`, `nand3` | 7 |
+| OR family | `or3`, `xor2`, `or2` | 5 |
+| Inverters | `inv` | 3 |
+| **Total (logic)** | | **99** |
+
+The 14 flip-flops match the 9 input and 5 output registers of the design. The delay cells are the standard library cells normally used for hold-time fixing; the library groups XNOR and XOR gates under the NOR and OR rows respectively. The precheck covers the KLayout DRC for the SG13CMOS5L technology, pin and boundary checks, layer and cell-name checks and a Verilog syntax check. The gate-level test re-runs the functional test on the synthesised, placed-and-routed netlist, which confirms that the implemented hardware behaves like the RTL.
+
 ---
 
 ## 7. Repository layout
