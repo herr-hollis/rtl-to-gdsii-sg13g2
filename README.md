@@ -11,6 +11,21 @@ The repository follows one question through each abstraction level: *how does a 
 | Physical | Same adder, synthesised and routed | LibreLane (Yosys, OpenROAD, KLayout) | GDSII layout |
 | Shuttle-ready | Adder and 2:1 mux wrapped for Tiny Tapeout (IHP) | Tiny Tapeout CI, cocotb | Companion repositories (see below) |
 
+### Headline results (4-bit registered adder, SG13G2, 40 MHz target)
+
+| Metric | Value |
+|---|---|
+| Die size | 87.96 × 106.68 µm (≈ 9 383 µm²) |
+| Standard cells | 101 cells, 1 682 µm² (14 flip-flops, 86 other logic cells, 1 buffer) |
+| Core utilisation | 29.2 % |
+| Worst setup slack | +18.65 ns (slow corner, 1.08 V, 125 °C) at 25 ns period |
+| Worst hold slack | +0.22 ns (fast corner, 1.32 V, −40 °C) |
+| Estimated maximum clock | ≈ 157 MHz (from worst setup path, slow corner) |
+| Total power | 61.6 µW (typical corner, flow's default activity) |
+| Slew, cap and fanout violations | 0 at all three corners |
+
+Full tables are in [section 5.1](#51-implementation-results).
+
 ---
 
 ## 1. Layout result
@@ -124,9 +139,11 @@ Directory: `Lab_adder_librelane/`
 | Parameter | Value | Meaning |
 |---|---|---|
 | `CLOCK_PERIOD` | 25 ns | Target clock of 40 MHz |
-| `DIE_AREA` | 100 × 100 µm | Total die outline |
-| `CORE_AREA` | 80 × 80 µm | Placement region, 10 µm margin for I/O and power ring |
-| `FP_CORE_UTIL` | 20 % | Low utilisation to leave routing resources for a small design |
+| `FP_CORE_UTIL` | 20 % | Requested core utilisation; with the default relative sizing the flow derives the die from the synthesised area |
+| `DIE_AREA` | 100 × 100 µm (requested) | Not honoured here: the realised die is 87.96 × 106.68 µm (see 5.1) |
+| `CORE_AREA` | 10, 10, 90, 90 µm (requested) | Not honoured here: the realised core is 76.32 × 75.60 µm |
+
+`DIE_AREA` and `CORE_AREA` only take effect when the floorplan sizing mode is set to absolute (`FP_SIZING`); with `FP_CORE_UTIL` set and the default relative mode, the flow sizes the die itself. Reported metrics below are the realised values.
 
 ### Run
 
@@ -135,7 +152,78 @@ cd Lab_adder_librelane
 librelane --pdk ihp-sg13g2 config.json
 ```
 
-Results (reports, netlists, GDSII) are written to `runs/RUN_<timestamp>/`. The final layout is `final/gds/adder_4b.gds` (opened as `adder_4b.klayout.gds` in the figures above). The `runs/` directory is excluded from version control because it is large and fully reproducible from the configuration.
+Results (reports, netlists, GDSII) are written to `runs/RUN_<timestamp>/`. The final layout is in `final/gds/` (Magic stream-out) and `final/klayout_gds/adder_4b.klayout.gds` (KLayout stream-out, used in the figures above). Metrics are in `final/metrics.csv` and `final/metrics.json`. The `runs/` directory is excluded from version control because it is large and fully reproducible from the configuration.
+
+### 5.1 Implementation results
+
+All values are taken from `final/metrics.csv` of run `RUN_2026-12-10_07-36-12`.
+
+**Area and utilisation**
+
+| Metric | Value |
+|---|---|
+| Die bounding box | 0 to 87.955 µm (x), 0 to 106.675 µm (y): ≈ 9 383 µm² |
+| Core bounding box | x 5.76 to 82.08 µm, y 15.12 to 90.72 µm: 76.32 × 75.60 µm ≈ 5 770 µm² |
+| Standard-cell instances | 101 |
+| Standard-cell area | 1 681.95 µm² |
+| Total instances | 495 (the remaining 394 are physical-only cells, inferred to be well taps and fillers) |
+| Macros, pad cells, cover cells | 0 |
+| Core utilisation (standard cells) | 29.15 % |
+
+The achieved utilisation is higher than the requested 20 %: the flow derives the die from the area of the synthesised netlist, and later steps such as tap insertion and resizing add area.
+
+**Cell composition**
+
+| Class | Count | Area (µm²) | Share of standard-cell area |
+|---|---|---|---|
+| Sequential (flip-flops) | 14 | 685.84 | 40.8 % |
+| Buffers | 1 | 7.26 | 0.4 % |
+| Other combinational and clock cells | 86 | 988.85 | 58.8 % |
+| **Total** | **101** | **1 681.95** | **100 %** |
+
+The 14 flip-flops correspond to the registered I/O of the design: 9 input registers (A[3:0], B[3:0], Cin) and 5 output registers (Sum[3:0], Cout). The 86 remaining cells implement the combinational adder and the surrounding logic.
+
+**Static timing (clock period 25 ns = 40 MHz)**
+
+Multi-corner static timing analysis over three process, voltage and temperature (PVT) corners. Slack is the margin before a violation, so positive is passing.
+
+| Corner | VDD | Temp | Setup WS (ns) | Hold WS (ns) | Worst skew, setup / hold (ns) |
+|---|---|---|---|---|---|
+| Fast | 1.32 V | −40 °C | +19.30 | +0.22 | 0.256 / −0.282 |
+| Typical | 1.20 V | 25 °C | +19.06 | +0.44 | 0.259 / −0.295 |
+| Slow | 1.08 V | 125 °C | +18.65 | +0.85 | 0.264 / −0.317 |
+| **Worst case** | | | **+18.65** | **+0.22** | |
+
+Total negative slack (TNS) is 0.0 ns for both setup and hold at every corner, so there are no timing violations.
+
+A first-order estimate of the maximum clock frequency follows from the worst setup path in the slow corner: T_min ≈ 25 − 18.65 = 6.35 ns, so f_max ≈ 1 / 6.35 ns ≈ **157 MHz**, about 3.9 times the 40 MHz target. This ignores I/O delays and clock uncertainty, so it is an upper bound on a first-order basis rather than a sign-off figure.
+
+**Power (reported by the flow, typical corner, default switching activity)**
+
+| Component | Power | Share |
+|---|---|---|
+| Internal (cell internal, mostly flip-flops and clock) | 52.84 µW | 85.8 % |
+| Switching (net capacitance) | 8.48 µW | 13.8 % |
+| Leakage | 0.27 µW | 0.4 % |
+| **Total** | **61.59 µW** | **100 %** |
+
+These figures use the flow's default activity assumptions, not the activity of the testbench, so they indicate magnitude rather than a measured power.
+
+**Electrical design-rule checks**
+
+| Check | Fast | Typical | Slow |
+|---|---|---|---|
+| Max slew violations | 0 | 0 | 0 |
+| Max capacitance violations | 0 | 0 | 0 |
+| Max fanout violations | 0 | 0 | 0 |
+| Synthesis check errors | 0 (all corners) | | |
+
+**Discussion**
+
+- Setup timing has a large margin (about 18.6 ns of a 25 ns period): the design is limited by the chosen clock, not by its logic depth. A 4-bit ripple-carry adder between registers is a short path.
+- Hold slack is positive at all corners and smallest at the fast corner (+0.22 ns), as expected, because hold violations are worst when cells are fastest.
+- Power is dominated by internal power (85.8 %), consistent with a design whose cells are mostly clocked flip-flops; leakage is negligible (0.27 µW) at these temperatures and supply voltage.
+- Flip-flops take about 41 % of the standard-cell area even though the logic is small, which is typical for a narrow datapath with registered I/O.
 
 ---
 
@@ -187,7 +275,7 @@ All tools run inside the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TO
 
 - A schematic that looks connected is not necessarily connected: labels must be attached to the net they name, and the extracted netlist is the source of truth.
 - Registering the inputs and outputs of a combinational block trades two cycles of latency for well-defined timing paths, which simplifies synthesis and timing closure.
-- At 20 % utilisation a small design routes without congestion, but most of the die area is unused; utilisation and die size are the first knobs to tune when optimising area.
+- At about 29 % utilisation a small design routes without congestion, but most of the core is unused; utilisation is the first knob to tune when optimising area. Absolute `DIE_AREA` and `CORE_AREA` values are ignored unless the floorplan sizing mode is absolute.
 - Small typographical errors in configuration keys (for example a space instead of an underscore) fail silently or with unrelated error messages, so it is worth validating configuration files first.
 
 ---
