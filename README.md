@@ -336,6 +336,32 @@ The same layout in the interactive 3D viewer produced by the `viewer` job. Layer
 
 ![3D viewer of the layout, showing the adder in the upper-right corner](images/tinytapeout_3d_viewer.png)
 
+### 6.2 Tiny Tapeout flow results (2-to-1 multiplexer)
+
+The multiplexer, Y = A·S̄ + B·S, was drawn as a gate-level schematic and hardened through the same Tiny Tapeout (IHP) flow. The `gds` and `viewer` jobs both complete successfully.
+
+| Metric | Value |
+|---|---|
+| Logic cells (excluding fill and tap cells) | 8 |
+| `and2` | 2 |
+| `inv` | 1 |
+| `or2` | 1 |
+| `buf` | 4 |
+| Fill and decap cells | 2 334 |
+| Tile utilisation | 0.762 % |
+| Total wire length | 259 µm |
+| Linter | clean |
+
+The logic content (two AND gates, one inverter and one OR gate) is the minimal AND-OR realisation of the multiplexer equation. At 0.762 %, the design occupies a very small fraction of the 1x1 tile, which is consistent with a function of only a few gates.
+
+![gds job summary for the 2-to-1 multiplexer](images/tinytapeout_mux_gds_summary.png)
+
+The 2D render of the whole tile shows the same arrangement as the adder: the pins are along the top edge, the functional cells are a small cluster in the upper-right corner, and the remainder of the tile is decap and filler cells.
+
+![2D render of the multiplexer tile](images/tinytapeout_mux_2d_render.png)
+
+![3D viewer of the multiplexer tile](images/tinytapeout_mux_3d_viewer.png)
+
 ---
 
 ## 7. Repository layout
