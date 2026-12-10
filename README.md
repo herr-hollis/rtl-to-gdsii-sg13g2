@@ -154,7 +154,7 @@ gtkwave adder_4b_tb.vcd
 | 6 + 6 + 0 | 12 | 12 | 0 |
 | 7 + 9 + 1 | 17 | 1 | 1 |
 
-All six vectors, including the two that overflow 4 bits and set the carry-out, match the expected sums.
+All six vectors, including the three that overflow 4 bits and set the carry-out, match the expected sums.
 
 ---
 
