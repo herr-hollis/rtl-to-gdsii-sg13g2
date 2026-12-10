@@ -87,9 +87,7 @@ At any steady state exactly one network conducts, so the gate draws no static cu
 
 ### Verification
 
-Transient simulation in ngspice (`tran 10n 16u`) with pulse sources on inputs A to D (periods 2 µs for A and B, 8 µs for C, 16 µs for D). The output was checked against the truth table of the expression above.
-
-Note on coverage: in this testbench A and B use the same pulse waveform, so the inputs sweep the 8 combinations in which A = B. Exhaustive coverage of all 16 combinations needs B on a different period (for example `PULSE (0 1.2 0 10n 10n 2u 4u)`), which is a planned refinement. During debugging, the netlist was inspected directly (`grep ^XM`) to confirm that every gate terminal was connected to the intended named net; a schematic can look correct while labels that merely sit near a wire do not create an electrical connection.
+Transient simulation in ngspice (`tran 10n 16u`) with pulse sources on inputs A to D. The periods double from input to input (A: 2 µs, B: 4 µs, C: 8 µs, D: 16 µs), so the four inputs step through all 16 combinations in a binary-counting pattern within the 16 µs window. The output was checked against the truth table of the expression above. During debugging, the netlist was inspected directly (`grep ^XM`) to confirm that every gate terminal was connected to the intended named net; a schematic can look correct while labels that merely sit near a wire do not create an electrical connection.
 
 ---
 
