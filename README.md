@@ -63,6 +63,19 @@ Vout = NOT( A + B·(C + D) )
 
 This is an AND-OR-INVERT (AOI) structure implemented as a single complex static CMOS gate with 8 transistors (4 NMOS, 4 PMOS, W = 0.15 µm, L = 0.13 µm).
 
+### Schematic
+
+![xschem schematic of the AOI CMOS gate with its ngspice testbench](images/xschem_boolean_gate_schematic.png)
+
+*xschem schematic of the gate (right) with its ngspice testbench (left): VDD = 1.2 V, pulse sources V2 to V5 on inputs B, A, C and D, and a `.control` block running a 16 µs transient and plotting Vout against the four inputs.*
+
+Transistor mapping (all devices W = 0.15 µm, L = 0.13 µm):
+
+| Network | Devices | Topology |
+|---|---|---|
+| Pull-up (PMOS) | M4 (A), M1 (B), M2 (C), M3 (D) | M4 in series with [M1 in parallel with (M2 in series with M3)] |
+| Pull-down (NMOS) | M5 (A), M6 (B), M7 (C), M8 (D) | M5 in parallel with [M6 in series with (M7 in parallel with M8)] |
+
 ### Operating principle
 
 Static CMOS uses two complementary networks driving a common output node:
@@ -74,7 +87,9 @@ At any steady state exactly one network conducts, so the gate draws no static cu
 
 ### Verification
 
-Transient simulation in ngspice with pulse sources on inputs A to D covering all 16 input combinations. The output was checked against the truth table of the expression above. During debugging, the netlist was inspected directly (`grep ^XM`) to confirm that every gate terminal was connected to the intended named net; a schematic can look correct while labels that merely sit near a wire do not create an electrical connection.
+Transient simulation in ngspice (`tran 10n 16u`) with pulse sources on inputs A to D (periods 2 µs for A and B, 8 µs for C, 16 µs for D). The output was checked against the truth table of the expression above.
+
+Note on coverage: in this testbench A and B use the same pulse waveform, so the inputs sweep the 8 combinations in which A = B. Exhaustive coverage of all 16 combinations needs B on a different period (for example `PULSE (0 1.2 0 10n 10n 2u 4u)`), which is a planned refinement. During debugging, the netlist was inspected directly (`grep ^XM`) to confirm that every gate terminal was connected to the intended named net; a schematic can look correct while labels that merely sit near a wire do not create an electrical connection.
 
 ---
 
