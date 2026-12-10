@@ -326,6 +326,16 @@ Cell usage by category:
 
 The 14 flip-flops match the 9 input and 5 output registers of the design. The delay cells are the standard library cells normally used for hold-time fixing; the library groups XNOR and XOR gates under the NOR and OR rows respectively. The precheck covers the KLayout DRC for the SG13CMOS5L technology, pin and boundary checks, layer and cell-name checks and a Verilog syntax check. The gate-level test re-runs the functional test on the synthesised, placed-and-routed netlist, which confirms that the implemented hardware behaves like the RTL.
 
+#### Full-tile layout
+
+The Tiny Tapeout flow places the design inside a fixed 1x1 tile. The 2D render below shows the entire tile: the logic of the adder occupies only a compact cluster in the upper-right corner, which is consistent with the low tile utilisation of 5.35 %. The rest of the tile is filled with decoupling-capacitor and filler cells (2 245 in total) and the power-distribution stripes, which are inserted automatically. The signal pins are the short stubs along the top edge.
+
+![2D render of the complete Tiny Tapeout tile](images/tinytapeout_tile_2d_render.png)
+
+The same layout in the interactive 3D viewer produced by the `viewer` job. Layers can be switched on and off from the panel (NWell, Activ, GatPoly, Cont, Metal1 to Metal4, TopVia1 and TopMetal1 are listed); the vertical blue stripes are the power straps, and the blue wiring in the upper-right corner is the routed signal network of the adder.
+
+![3D viewer of the layout, showing the adder in the upper-right corner](images/tinytapeout_3d_viewer.png)
+
 ---
 
 ## 7. Repository layout
