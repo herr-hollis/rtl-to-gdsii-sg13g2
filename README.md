@@ -38,6 +38,10 @@ Full tables are in [section 5.1](#51-implementation-results).
 
 ![3D view of the layout showing the metal stack](images/klayout_adder_3d_view.png)
 
+Zoomed into a few standard cells, with only the front-end layers and the first metal shown (Activ, GatPoly, NWell, pSD, Cont, Metal1 and Via1). The cells sit in horizontal rows that share Metal1 power rails (VDD and VSS) running along the row boundaries. Within each cell, the dotted green regions are the transistors' active areas (source/drain diffusions), the red stripes crossing them are the polysilicon gates, and the small squares are contacts and vias to the Metal1 wiring. The flip-flops of the design use the library cell `sg13g2_dfrbpq_1` (D flip-flop with reset).
+
+![Zoomed view of standard cells: active areas, polysilicon gates, contacts and Metal1](images/klayout_adder_zoom_cells.png)
+
 ---
 
 ## 2. Process technology
