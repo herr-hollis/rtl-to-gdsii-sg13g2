@@ -1,0 +1,40 @@
+** sch_path: /foss/designs/boolean_function.sch
+**.subckt boolean_function
+XM2 net1 C VDDD VDDD sg13_lv_pmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+XM3 net2 D net1 VDDD sg13_lv_pmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+XM5 Vout A VSSD VSSD sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+XM1 net2 B VDDD VDDD sg13_lv_pmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+XM4 Vout net3 net2 VDDD sg13_lv_pmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+XM6 Vout B net4 VSSD sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+XM7 net4 C VSSD VSSD sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+XM8 net4 D VSSD VSSD sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+V1 VDDD VSSD 1.2
+V6 VSSD 0 0
+V3 A VSSD PULSE (0 1.2 0 10n 10n 1u 2u)
+V2 B VSSD PULSE (0 1.2 0 10n 10n 1u 2u)
+V5 D VSSD PULSE (0 1.2 0 10n 10n 8u 16u)
+V4 C VSSD PULSE (0 1.2 0 10n 10n 4u 8u)
+**** begin user architecture code
+
+
+.control
+save all
+tran 10n 16u
+write boolean_function_tb.raw
+plot Vout A+2 B+4 C+6 D+8
+.endc
+
+
+
+
+
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerHBT.lib hbt_typ
+.lib cornerRES.lib res_typ
+.lib cornerDIO.lib dio_tt
+
+
+**** end user architecture code
+**.ends
+.end

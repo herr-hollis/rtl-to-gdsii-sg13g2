@@ -1,0 +1,11 @@
+{
+ "DESIGN NAME": "adder_4b",
+ "VERILOG_FILES": ["dir::adder_4b.v"],
+ "CLOCK_PERIOD": 25,
+ "CLOCK_PORT": " "CLK",
+ "FP_PIN_ORDER_CFG": "dir::pin_order.cfg",
+ "DIE_AREA": [0, 0, 100, 100],
+ "CORE AREA": [10, 10, 90, 90],
+ "ERROR_ON_XOR_ERROR": false,
+ "FP_CORE_UTIL": 20
+}
