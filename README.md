@@ -127,7 +127,7 @@ A 4-bit binary adder with carry-in and carry-out, with registered inputs and out
 | `sum_out` | out | 4 | Sum, S = (A + B + Cin) mod 16 |
 | `cout_out` | out | 1 | Carry-out |
 
-Arithmetic: `{cout, sum} = a + b + cin`. Because inputs and outputs are both registered, the result appears **about two clock cycles** after the operands change. Registering the I/O also gives synthesis and static timing analysis clean, well-defined timing paths (register to register) rather than combinational input-to-output paths.
+Arithmetic: `{cout, sum} = a + b + cin`. Because inputs and outputs are both registered, the design has **two register stages** (9 input flip-flops and 5 output flip-flops). In the testbench the operands are applied on a rising clock edge and the sum appears one clock period (10 ns) later, as shown in the waveform below. Registering the I/O also gives synthesis and static timing analysis clean, well-defined timing paths (register to register) rather than combinational input-to-output paths.
 
 ### Simulation
 
@@ -136,6 +136,21 @@ iverilog -o adder_4b adder_4b.v adder_4b_tb.v
 vvp adder_4b          # runs the testbench, writes adder_4b_tb.vcd
 gtkwave adder_4b_tb.vcd
 ```
+
+![GTKWave waveform of the 4-bit adder testbench](images/gtkwave_adder_4b_waveform.png)
+
+*GTKWave view of the testbench (10 ns clock period; values shown in decimal). Reset is held for the first 15 ns, so `sum_out` is unknown (`XXX`) only before the first clock edge and 0 afterwards.*
+
+| Operands (A + B + Cin) | Expected | Sum | Cout |
+|---|---|---|---|
+| 1 + 2 + 0 | 3 | 3 | 0 |
+| 5 + 3 + 0 | 8 | 8 | 0 |
+| 15 + 1 + 0 | 16 | 0 | 1 |
+| 10 + 5 + 1 | 16 | 0 | 1 |
+| 6 + 6 + 0 | 12 | 12 | 0 |
+| 7 + 9 + 1 | 17 | 1 | 1 |
+
+All six vectors, including the two that overflow 4 bits and set the carry-out, match the expected sums.
 
 ---
 
