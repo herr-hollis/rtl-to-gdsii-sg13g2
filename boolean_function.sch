@@ -19,19 +19,19 @@ N 250 -360 480 -360 {lab=VDDD}
 N 480 -470 480 -360 {lab=VDDD}
 N 480 -570 480 -470 {lab=VDDD}
 N 480 -640 480 -570 {lab=VDDD}
-N 170 -360 210 -360 {lab=#net3}
+N 170 -360 210 -360 {lab=A}
 N 250 -330 250 -290 {lab=Vout}
 N 250 -290 410 -290 {lab=Vout}
 N 120 -290 250 -290 {lab=Vout}
 N 120 -290 120 -260 {lab=Vout}
-N 410 -230 410 -170 {lab=#net4}
+N 410 -230 410 -170 {lab=#net3}
 N 410 -260 520 -260 {lab=VSSD}
 N 520 -110 520 -40 {lab=VSSD}
 N 120 -230 230 -230 {lab=VSSD}
 N 230 -230 230 -40 {lab=VSSD}
-N 340 -170 340 -140 {lab=#net4}
-N 410 -170 630 -170 {lab=#net4}
-N 340 -170 410 -170 {lab=#net4}
+N 340 -170 340 -140 {lab=#net3}
+N 410 -170 630 -170 {lab=#net3}
+N 340 -170 410 -170 {lab=#net3}
 N 340 -110 520 -110 {lab=VSSD}
 N 520 -260 520 -110 {lab=VSSD}
 N 340 -80 340 -40 {lab=VSSD}
@@ -137,7 +137,7 @@ mm_ok=1
 model=sg13_lv_nmos
 spiceprefix=X
 }
-C {lab_wire.sym} 170 -350 0 0 {name=p1 sig_type=std_logic lab=A}
+C {lab_wire.sym} 180 -360 0 0 {name=p1 sig_type=std_logic lab=A}
 C {lab_wire.sym} 110 -570 0 0 {name=p2 sig_type=std_logic lab=B}
 C {lab_wire.sym} 290 -640 0 0 {name=p3 sig_type=std_logic lab=VDDD}
 C {lab_wire.sym} 300 -570 0 0 {name=p4 sig_type=std_logic lab=C}
@@ -158,7 +158,7 @@ C {lab_wire.sym} -520 -170 0 0 {name=p15 sig_type=std_logic lab=VSSD}
 C {vsource.sym} -400 -300 0 0 {name=V3 value="PULSE (0 1.2 0 10n 10n 1u 2u)" savecurrent=false}
 C {lab_wire.sym} -400 -350 0 0 {name=p14 sig_type=std_logic lab=A}
 C {lab_wire.sym} -400 -230 0 0 {name=p16 sig_type=std_logic lab=VSSD}
-C {vsource.sym} -400 -120 0 0 {name=V2 value="PULSE (0 1.2 0 10n 10n 1u 2u)" savecurrent=false}
+C {vsource.sym} -400 -120 0 0 {name=V2 value="PULSE (0 1.2 0 10n 10n 2u 4u)" savecurrent=false}
 C {lab_wire.sym} -400 -170 0 0 {name=p17 sig_type=std_logic lab=B}
 C {lab_wire.sym} -400 -50 0 0 {name=p18 sig_type=std_logic lab=VSSD}
 C {vsource.sym} -190 -120 0 0 {name=V5 value="PULSE (0 1.2 0 10n 10n 8u 16u)" savecurrent=false}
