@@ -324,7 +324,7 @@ All tools run inside the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TO
 ## 9. Key observations
 
 - A schematic that looks connected is not necessarily connected: labels must be attached to the net they name, and the extracted netlist is the source of truth.
-- Registering the inputs and outputs of a combinational block trades two cycles of latency for well-defined timing paths, which simplifies synthesis and timing closure.
+- Registering the inputs and outputs of a combinational block adds register stages (and a cycle of latency) in exchange for well-defined timing paths, which simplifies synthesis and timing closure.
 - At about 29 % utilisation a small design routes without congestion, but most of the core is unused; utilisation is the first knob to tune when optimising area. Absolute `DIE_AREA` and `CORE_AREA` values are ignored unless the floorplan sizing mode is absolute.
 - Small typographical errors in configuration keys (for example a space instead of an underscore) fail silently or with unrelated error messages, so it is worth validating configuration files first.
 
