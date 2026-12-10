@@ -110,6 +110,8 @@ gtkwave adder_4b_tb.vcd
 
 Directory: `Lab_adder_librelane/`
 
+![RTL-to-GDSII flow](images/rtl_to_gdsii_flow.png)
+
 [LibreLane](https://github.com/librelane/librelane) (the successor of OpenLane) orchestrates the open-source flow:
 
 1. **Synthesis** (Yosys): maps RTL to the SG13G2 standard-cell library
