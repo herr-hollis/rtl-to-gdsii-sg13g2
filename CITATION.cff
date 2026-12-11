@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "RTL-to-GDSII on IHP SG13G2: a self-directed open-source digital IC design flow"
+type: software
+authors:
+  - family-names: "Francis"
+    given-names: "Hollis"
+version: "1.0.0"
+date-released: "2026-12-10"
+license: MIT
+repository-code: "https://github.com/herr-hollis/rtl-to-gdsii-sg13g2"
+keywords:
+  - RTL-to-GDSII
+  - IHP SG13G2
+  - open-source PDK
+  - LibreLane
+  - Verilog
+  - xschem
+  - ngspice
+  - Tiny Tapeout
+abstract: "Transistor-level simulation, Verilog RTL verification and LibreLane place-and-route of a 4-bit registered adder on the IHP SG13G2 130 nm SiGe BiCMOS open PDK, with Tiny Tapeout CI results."
