@@ -419,6 +419,6 @@ All tools run inside the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TO
 
 ## Author
 
-**Hollis Francis**, MPhil Physics, Universiti Teknologi Malaysia (UTM)
+**Hollis Francis**, Universiti Teknologi Malaysia (UTM)
 
 GitHub: [@herr-hollis](https://github.com/herr-hollis)
